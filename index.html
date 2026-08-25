@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>FC26 Online — 1v1</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<style>
+  :root{
+    --bg:#060a12; --panel:rgba(12,17,25,.86); --stroke:rgba(255,255,255,.10);
+    --txt:#fff; --dim:rgba(169,180,191,.85); --cyan:#39e0ff; --red:#e2103a;
+    --font:"Saira Condensed","Oswald","Roboto Condensed",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    background:radial-gradient(120% 120% at 50% 25%,#0d2242,#060a12 70%);
+    color:var(--txt);font-family:var(--font);display:flex;align-items:center;
+    justify-content:center;padding:24px;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{width:100%;max-width:620px}
+  .logo{font-size:74px;font-weight:800;letter-spacing:.02em;line-height:.9;text-align:center}
+  .logo span{color:var(--red)}
+  .tag{text-align:center;color:var(--dim);letter-spacing:.22em;font-size:13px;
+       text-transform:uppercase;margin:10px 0 26px}
+  .card{background:var(--panel);border:1px solid var(--stroke);border-radius:16px;
+        padding:22px;backdrop-filter:blur(12px);box-shadow:0 10px 40px rgba(0,0,0,.55)}
+  label{display:block;font-size:12px;letter-spacing:.16em;text-transform:uppercase;
+        color:var(--dim);margin:0 0 7px}
+  input{
+    width:100%;padding:13px 15px;border-radius:10px;border:1px solid var(--stroke);
+    background:rgba(255,255,255,.06);color:#fff;font-family:var(--font);
+    font-size:20px;font-weight:700;letter-spacing:.08em;outline:none;
+  }
+  input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(57,224,255,.15)}
+  .row{display:flex;gap:12px;margin-bottom:16px}
+  .row>div{flex:1}
+  .btns{display:flex;gap:12px;flex-wrap:wrap}
+  button{
+    flex:1;min-width:150px;padding:14px 18px;border-radius:10px;cursor:pointer;
+    font-family:var(--font);font-size:17px;font-weight:800;letter-spacing:.1em;
+    text-transform:uppercase;border:1px solid var(--stroke);
+    background:rgba(255,255,255,.08);color:#fff;transition:.15s;
+  }
+  button:hover{background:rgba(255,255,255,.15);transform:translateY(-1px)}
+  button.primary{background:linear-gradient(180deg,#e2103a,#a70d2b);border-color:#e2103a}
+  button.primary:hover{background:linear-gradient(180deg,#f31844,#c00f32)}
+  button.ghost{background:transparent}
+  .hint{margin-top:16px;font-size:14px;color:var(--dim);line-height:1.6}
+  .hint b{color:#fff}
+  .offline{
+    margin-bottom:18px;padding:13px 15px;border-radius:10px;
+    background:rgba(245,163,0,.10);border:1px solid rgba(245,163,0,.45);
+    font-size:14px;line-height:1.6;color:#f7d9a0;
+  }
+  .offline b{color:#ffd98a}
+  .offline code{
+    background:rgba(0,0,0,.35);padding:1px 6px;border-radius:4px;
+    font-family:ui-monospace,monospace;font-size:13px;color:#fff;
+  }
+  button:disabled{opacity:.4;cursor:not-allowed;transform:none}
+  button:disabled:hover{background:rgba(255,255,255,.08);transform:none}
+
+  /* ---- room-created screen ---- */
+  .ctitle{font-size:30px;font-weight:800;letter-spacing:.04em;text-align:center}
+  .csub{text-align:center;color:var(--dim);font-size:14px;letter-spacing:.14em;
+        text-transform:uppercase;margin:6px 0 20px}
+  .codebox{
+    display:flex;align-items:center;gap:14px;justify-content:center;flex-wrap:wrap;
+    padding:20px;border-radius:12px;background:rgba(57,224,255,.07);
+    border:1px solid rgba(57,224,255,.32);
+  }
+  .bigcode{
+    font-size:60px;font-weight:800;letter-spacing:.22em;color:var(--cyan);
+    line-height:1;text-shadow:0 0 26px rgba(57,224,255,.45);
+    user-select:all;cursor:text;padding-left:.22em;
+  }
+  .mini{
+    flex:0 0 auto;min-width:118px;padding:10px 14px;font-size:13px;letter-spacing:.1em;
+  }
+  .mini.ok{background:rgba(27,199,74,.22);border-color:#1bc74a;color:#8ff0ab}
+  .linkrow{display:flex;gap:10px;align-items:center}
+  .linkrow input{
+    flex:1;font-size:14px;font-weight:600;letter-spacing:.02em;
+    color:var(--dim);cursor:text;
+  }
+  .waitnote{
+    margin-top:18px;padding:13px 15px;border-radius:10px;
+    background:rgba(255,255,255,.05);border:1px solid var(--stroke);
+    font-size:14px;line-height:1.6;color:var(--dim);
+  }
+  .waitnote b{color:#fff}
+  .keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+        gap:8px 16px;margin-top:22px;font-size:14px;color:var(--dim)}
+  .keys b{color:#fff;background:rgba(255,255,255,.1);border-radius:4px;
+          padding:1px 7px;margin-right:6px;font-size:13px}
+  .sep{height:1px;background:var(--stroke);margin:20px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo">FC<span>26</span></div>
+  <div class="tag">Online 1v1 · Host vs Away</div>
+
+  <!-- Room created: stays on screen until the user chooses to continue -->
+  <div class="card" id="created" style="display:none">
+    <div class="ctitle">Room created</div>
+    <div class="csub">Send this code to your opponent</div>
+
+    <div class="codebox">
+      <div class="bigcode" id="bigcode">ABCD</div>
+      <button class="mini" id="copycode">COPY CODE</button>
+    </div>
+
+    <label for="linkbox" style="margin-top:20px">Or send them this direct link</label>
+    <div class="linkrow">
+      <input id="linkbox" readonly />
+      <button class="mini" id="copylink">COPY LINK</button>
+    </div>
+
+    <div class="waitnote">
+      They open the link (or enter the code on this page) and click
+      <b>JOIN MATCH</b>. You can enter the pitch now and wait for them there —
+      the match only kicks off once you <b>both</b> press KICK OFF.
+    </div>
+
+    <div class="btns" style="margin-top:20px">
+      <button class="primary" id="enter">Enter pitch →</button>
+      <button class="ghost" id="back">Back</button>
+    </div>
+  </div>
+
+  <div class="card" id="lobby">
+    <div class="offline" id="offline" style="display:none">
+      <b>Online play isn't available on this address.</b>
+      This looks like a static host (Netlify, GitHub Pages…), which can serve the
+      game but can't run the match server. <b>Practice vs AI works fine.</b>
+      To enable 1v1, deploy <code>server.js</code> (Render/Railway/Fly) and put
+      its URL in <code>public/relay.js</code> — see README.
+    </div>
+
+    <div class="row">
+      <div>
+        <label for="name">Your name</label>
+        <input id="name" maxlength="16" placeholder="PLAYER" autocomplete="off" />
+      </div>
+      <div>
+        <label for="room">Room code</label>
+        <input id="room" maxlength="8" placeholder="ABCD" autocomplete="off"
+               style="text-transform:uppercase" />
+      </div>
+    </div>
+
+    <div class="btns">
+      <button class="primary" id="create">Create match</button>
+      <button id="join">Join match</button>
+      <button class="ghost" id="solo">Practice vs AI</button>
+    </div>
+
+    <div class="hint">
+      <b>Create</b> a match, send the room link to a friend, then both press
+      <b>KICK OFF</b>. First in the room plays <b>HOME</b> and runs the match;
+      the second plays <b>AWAY</b>.
+    </div>
+
+    <div class="sep"></div>
+    <div class="keys">
+      <div><b>WASD</b>Move</div><div><b>Q</b>Sprint</div>
+      <div><b>M</b>Pass</div><div><b>K</b>Shoot</div>
+      <div><b>I</b>Through</div><div><b>J</b>Lob / slide</div>
+      <div><b>Tab</b>Switch</div><div><b>V</b>Camera</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const nameEl = $('name'), roomEl = $('room');
+
+  nameEl.value = localStorage.getItem('fc26name') || '';
+  const qsRoom = new URLSearchParams(location.search).get('room');
+  if (qsRoom) roomEl.value = qsRoom.toUpperCase();
+
+  const code = () => (Math.random().toString(36).slice(2, 6) + '').toUpperCase();
+
+  function go(room) {
+    const n = (nameEl.value || 'Player').trim();
+    localStorage.setItem('fc26name', n);
+    location.href = `play.html?room=${encodeURIComponent(room)}&name=${encodeURIComponent(n)}`;
+  }
+
+  // Create shows a persistent panel and waits for an explicit click. It must
+  // never auto-redirect: the room code has to stay on screen long enough to
+  // actually be copied and sent to someone.
+  let createdRoom = null;
+
+  $('create').onclick = () => {
+    const r = (roomEl.value || code()).toUpperCase();
+    roomEl.value = r;
+    createdRoom = r;
+    const base = `${location.origin}${location.pathname.replace(/index\.html$/, '')}`;
+    const url = `${base}?room=${r}`;
+
+    $('lobby').style.display = 'none';
+    $('created').style.display = 'block';
+    $('bigcode').textContent = r;
+    $('linkbox').value = url;
+  };
+
+  $('copycode').onclick = async () => {
+    await copy(createdRoom, $('copycode'), 'CODE COPIED');
+  };
+  $('copylink').onclick = async () => {
+    await copy($('linkbox').value, $('copylink'), 'LINK COPIED');
+  };
+
+  async function copy(text, btn, okLabel) {
+    const old = btn.textContent;
+    let done = false;
+    try {
+      await navigator.clipboard.writeText(text);
+      done = true;
+    } catch (e) {
+      // Clipboard API needs https (or localhost). Fall back to a throwaway
+      // textarea holding THIS text — never the link input, or "copy code"
+      // would silently copy the whole URL instead.
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+        document.body.appendChild(ta);
+        ta.select(); ta.setSelectionRange(0, 99999);
+        done = document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch (_) { done = false; }
+    }
+    btn.textContent = done ? okLabel : 'SELECT + CTRL+C';
+    if (done) btn.classList.add('ok');
+    setTimeout(() => { btn.textContent = old; btn.classList.remove('ok'); }, 1800);
+  }
+
+  $('enter').onclick = () => go(createdRoom);
+
+  $('back').onclick = () => {
+    $('created').style.display = 'none';
+    $('lobby').style.display = 'block';
+  };
+
+  $('linkbox').onclick = function () { this.select(); };
+
+  // A remembered name is pre-filled; select it on focus so typing replaces it
+  // instead of appending ("Alice" + "Bob" -> "AliceBob").
+  nameEl.addEventListener('focus', function () { this.select(); });
+  roomEl.addEventListener('focus', function () { this.select(); });
+
+  $('join').onclick = () => {
+    const r = (roomEl.value || '').toUpperCase().trim();
+    if (!r) { roomEl.focus(); roomEl.style.borderColor = '#e2103a'; return; }
+    go(r);
+  };
+
+  $('solo').onclick = () => { location.href = 'play.html?mode=solo'; };
+
+  /* --------------------------------------------------------------------
+     Can this deployment actually do online play?
+     A static host (Netlify, GitHub Pages, Vercel static...) serves these files
+     happily but cannot run the WebSocket relay. Probe it once on load and warn
+     up front, instead of letting someone create a room and hit a dead end.
+  -------------------------------------------------------------------- */
+  (function checkRelay() {
+    const relay = (new URLSearchParams(location.search).get('relay')
+                   || window.FC26_RELAY || '').trim().replace(/\/+$/, '');
+    const url = relay
+      ? relay.replace(/^http:/, 'ws:').replace(/^https:/, 'wss:') + '/ws'
+      : (location.protocol === 'https:' ? 'wss:' : 'ws:') + '//' + location.host + '/ws';
+
+    let settled = false;
+    const fail = () => {
+      if (settled) return; settled = true;
+      $('offline').style.display = 'block';
+      $('create').disabled = true;
+      $('join').disabled = true;
+      $('create').title = $('join').title = 'No match server reachable';
+    };
+    const ok = () => { if (!settled) { settled = true; } };
+
+    let sock;
+    try { sock = new WebSocket(url); } catch (e) { fail(); return; }
+    const timer = setTimeout(() => { fail(); try { sock.close(); } catch (_) {} }, 6000);
+    sock.onopen = () => { clearTimeout(timer); ok(); try { sock.close(); } catch (_) {} };
+    sock.onerror = () => { clearTimeout(timer); fail(); };
+    sock.onclose = () => { clearTimeout(timer); if (!settled) fail(); };
+  })();
+
+  // Codes are case-insensitive server-side; normalise as they type so what
+  // they see matches what the host was given.
+  roomEl.addEventListener('input', function () {
+    const p = this.selectionStart;
+    this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    this.setSelectionRange(p, p);
+    this.style.borderColor = '';
+  });
+
+  roomEl.addEventListener('keydown', e => { if (e.key === 'Enter') $('join').click(); });
+  nameEl.addEventListener('keydown', e => { if (e.key === 'Enter') roomEl.focus(); });
+</script>
+</body>
+</html>

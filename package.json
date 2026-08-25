@@ -1,0 +1,20 @@
+{
+  "name": "fc26-online",
+  "version": "1.0.0",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "build": "python3 patch.py",
+    "test": "node unittest.js"
+  },
+  "author": "",
+  "license": "ISC",
+  "description": "Online 1v1 multiplayer build of the FC26 3D football game",
+  "dependencies": {
+    "express": "^5.2.1",
+    "ws": "^8.21.3"
+  },
+  "devDependencies": {
+    "puppeteer": "^24.43.1"
+  }
+}

@@ -1,0 +1,37 @@
+# Netlify config.
+#
+# IMPORTANT: Netlify only serves static files — it cannot run server.js, and it
+# does not support WebSockets. The game itself (3D engine, HUD, physics) is
+# pure client-side and works fine here, but ONLINE 1v1 needs the relay server
+# running somewhere that can run Node.
+#
+# So the split is:
+#   * Netlify  -> serves the game (this config)
+#   * Relay    -> deploy server.js free on Render/Railway/Fly, then put its
+#                 URL in public/relay.js
+#
+# Without a relay URL, this deploy still gives you Practice vs AI and local
+# two-tab play; the lobby will tell you online is unavailable rather than
+# silently hanging.
+
+[build]
+  # The 404 you hit was this: the site root must be the folder holding
+  # index.html + play.html, not the repo root.
+  publish = "public"
+  command = ""
+
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/relay.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+# The game bundle is 18 MB and content-hashed by mtime; cache but revalidate.
+[[headers]]
+  for = "/play.html"
+  [headers.values]
+    Cache-Control = "public, max-age=3600, must-revalidate"
